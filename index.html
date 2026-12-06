@@ -2807,7 +2807,7 @@ function renderFloorPlan(W, H) {
   }
 
   // 4. Vastu Overlay (Clean Sector Labels & Soft Tints)
-  if (state.showVastu && !mobile) {
+  if (state.showVastu) {
     ctx.save();
     ctx.beginPath();
     tracePlotBoundary(ctx, ox, oy, pw, pd);
@@ -2828,11 +2828,13 @@ function renderFloorPlan(W, H) {
       ctx.arc(cx, cy, rad, startRad, endRad);
       ctx.closePath();
 
-      ctx.fillStyle = sec === 'NE' ? 'rgba(16, 185, 129, 0.05)'
-        : sec === 'SW' ? 'rgba(99, 102, 241, 0.04)'
-        : 'rgba(148, 163, 184, 0.015)';
+      ctx.fillStyle = sec === 'NE'
+        ? `rgba(16, 185, 129, ${mobile ? 0.12 : 0.05})`
+        : sec === 'SW'
+          ? `rgba(99, 102, 241, ${mobile ? 0.09 : 0.04})`
+          : `rgba(148, 163, 184, ${mobile ? 0.035 : 0.015})`;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.strokeStyle = mobile ? 'rgba(16, 120, 89, 0.42)' : 'rgba(16, 185, 129, 0.18)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -2840,7 +2842,7 @@ function renderFloorPlan(W, H) {
       const lx = cx + Math.cos(midRad) * (Math.min(pw, pd) * 0.43);
       const ly = cy + Math.sin(midRad) * (Math.min(pw, pd) * 0.43);
       ctx.fillStyle = '#059669';
-      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.font = `600 ${mobile ? 9 : 10}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.fillText(sec, lx, ly);
     });
