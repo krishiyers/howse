@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOWSE — Design, Plan & Visualize</title>
+  <title>HOWSE — Design, Visualize & Plan</title>
   <meta name="description" content="HOWSE is a simple floor plan studio to design, visualize, and check Vastu for your home." />
   <script>
     const howzeLoaderVariants = [
@@ -394,6 +394,31 @@
       color: var(--howze-ink);
     }
     #canvasIntro p { display: none; }
+    #roadFacingBadge {
+      position: absolute;
+      z-index: 6;
+      top: 74px;
+      left: 142px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--howze-line);
+      border-radius: 999px;
+      background: rgba(250, 248, 242, 0.96);
+      color: #646359;
+      font: 600 9px 'Inter', sans-serif;
+      box-shadow: 0 3px 12px rgba(41, 41, 35, 0.08);
+      pointer-events: none;
+    }
+    #roadFacingBadge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--howze-green);
+    }
     #exportMenuBtn span:first-child { white-space: nowrap; }
     #floatingDock {
       bottom: 20px !important;
@@ -443,11 +468,43 @@
       font-size: 11px;
       font-weight: 600;
       text-align: left;
+      transition: background-color 160ms ease, color 160ms ease;
     }
     .panel-menu-item:hover { background: #efebe1; }
     .panel-menu-item[aria-pressed="true"] { color: var(--howze-green-dark); }
     .panel-menu-item .menu-state { color: var(--howze-muted); font-size: 10px; font-weight: 500; }
+    .panel-menu-item[role="switch"] { gap: 12px; }
+    .panel-menu-item .menu-switch {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      flex: 0 0 auto;
+      border: 1px solid #d5d0c5;
+      border-radius: 999px;
+      background: #e8e4da;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .panel-menu-item .menu-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fffdf8;
+      box-shadow: 0 1px 3px rgba(41, 41, 35, 0.2);
+      transition: transform 180ms ease;
+    }
+    .panel-menu-item[aria-checked="true"] .menu-switch {
+      border-color: var(--howze-green);
+      background: var(--howze-green);
+    }
+    .panel-menu-item[aria-checked="true"] .menu-switch::after { transform: translateX(14px); }
+    .panel-menu-item[role="switch"] .menu-state { display: none; }
     .mobile-drawer-heading { display: none; }
+    .workspace-menu-heading { display: none; }
+    .mobile-menu-only { display: none !important; }
     .workspace-toggle {
       padding: 8px 10px;
       border: 1px solid var(--howze-line);
@@ -502,6 +559,7 @@
     .mobile-toolbar {
       display: none;
     }
+    .mobile-zoom-controls { display: none; }
     .style-preview {
       display: flex;
       align-items: center;
@@ -593,7 +651,17 @@
         color: var(--howze-ink);
         font: 600 12px 'Inter', sans-serif;
       }
-      .mobile-drawer-close { color: var(--howze-muted); font-size: 18px; line-height: 1; }
+      .mobile-drawer-close {
+        display: flex;
+        width: 36px;
+        height: 36px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        color: var(--howze-muted);
+        font-size: 20px;
+        line-height: 1;
+      }
       .mobile-toolbar { display: none !important; }
       .mobile-quick-add {
         display: flex;
@@ -643,7 +711,7 @@
         bottom: 10px;
         left: 12px;
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(8, minmax(0, 1fr));
         gap: 5px;
         padding: 5px;
         border: 1px solid var(--howze-line);
@@ -656,14 +724,13 @@
         min-height: 42px;
         border-radius: 11px;
         color: #646359;
-        font: 600 11px 'Inter', sans-serif;
+        font: 600 10px 'Inter', sans-serif;
       }
       #mobileToolbar button.active {
         background: #f3e5dc;
         color: var(--howze-green-dark);
       }
       #mobileToolbar [data-mobile-action="add"] { background: var(--howze-green); color: white; }
-      body.walkthrough-active #mobileToolbar { display: none !important; }
       @media (prefers-reduced-motion: reduce) {
         .tool-accordion .accordion-content, #leftSidebar, #rightSidebar { transition-duration: 0.01ms; transition-delay: 0s; }
       }
@@ -786,7 +853,6 @@
       #mobileToolbar button { min-height: 44px; border-radius: 11px; color: #646359; font: 600 11px 'Inter', sans-serif; }
       #mobileToolbar button.active { background: #f3e5dc; color: var(--howze-green-dark); }
       #mobileToolbar [data-mobile-action="add"] { background: var(--howze-green); color: white; }
-      body.walkthrough-active #mobileToolbar { display: none !important; }
     }
     @media (max-width: 1150px) {
       #leftSidebar { width: 225px !important; }
@@ -794,6 +860,9 @@
       header { padding-left: 14px !important; padding-right: 14px !important; }
       header .bg-slate-100\/80 select { max-width: 120px; }
       header .view-pill { padding-left: 7px !important; padding-right: 7px !important; }
+    }
+    @media (max-width: 1050px) {
+      #viewModeSwitch { display: none !important; }
     }
     @media (max-width: 1450px) {
       #topAreaSummary { display: none !important; }
@@ -807,21 +876,204 @@
     }
     @media (max-width: 650px) {
       body { overflow: hidden; min-height: 100dvh; height: 100dvh !important; }
-      header { min-height: 64px; height: auto !important; flex-wrap: wrap; gap: 8px !important; padding-top: 9px !important; padding-bottom: 9px !important; }
-      header > div:nth-child(2) { order: 2; }
-      header > div:last-child { order: 1; width: 100%; margin-left: 0; justify-content: space-between; gap: 4px; }
-      header > div:first-child > div:first-child > div { display: flex !important; }
+      header {
+        min-height: 88px;
+        height: auto !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 40px 32px;
+        gap: 5px !important;
+        padding: 7px 12px !important;
+      }
+      header > div:first-child { width: 100%; min-width: 0; justify-content: space-between; gap: 8px !important; }
+      header > div:first-child > div:first-child { flex: 0 0 auto; gap: 7px !important; }
+      header .howze-brand { font-size: 15px; }
+      header .howze-brand small { font-size: 6px; letter-spacing: 1px; }
+      header > div:first-child > div:first-child > div { width: 28px; height: 28px; display: flex !important; }
+      header > div:first-child > div:first-child > div svg { width: 14px; height: 14px; }
+      #workspaceToggles { margin-left: auto; }
+      #workspaceToggles .workspace-toggle { min-height: 34px; margin-left: 0 !important; padding: 6px 9px; }
+      header #guidedLaunchBtn, header .h-5.w-px { display: none !important; }
+      header > div:last-child {
+        order: 2;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        margin: 0 !important;
+        gap: 8px;
+      }
       header .bg-slate-100\/80 { display: none !important; }
-      header .view-pill { font-size: 10px !important; padding: 7px !important; }
-      #workspaceMenuBtn { padding: 7px 9px; }
-      #workspaceMenu { left: 0; right: auto; }
-      #topVastuBadge { padding: 6px 7px !important; font-size: 9px !important; }
-      #exportMenuBtn { padding: 6px 7px !important; font-size: 10px !important; }
-      #resetBtn { display: none; }
-      #leftSidebar, #rightSidebar { width: min(360px, calc(100vw - 24px)) !important; }
+      #viewModeSwitch { display: none !important; }
+      #topVastuBadge { grid-column: 1; justify-self: start; min-height: 28px; padding: 4px 8px !important; font-size: 9px !important; }
+      #exportMenuBtn { min-height: 30px; padding: 5px 10px !important; font-size: 10px !important; }
+      #layoutLockBtn { grid-column: 2; justify-self: center; min-height: 30px; padding: 5px 9px !important; font-size: 10px !important; }
+      header > div:last-child > .relative { grid-column: 3; justify-self: end; }
+      #resetBtn, #autosaveStatus { display: none !important; }
+      #leftSidebar, #rightSidebar {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100% !important;
+        height: min(76dvh, 680px);
+        max-height: calc(100dvh - 24px);
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+        transform: translate3d(0, 24px, 0);
+        transition: opacity 240ms cubic-bezier(.2,.8,.2,1), transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 300ms;
+        will-change: transform, opacity;
+      }
+      body.tools-hidden #leftSidebar, body.inspector-hidden #rightSidebar {
+        width: 100% !important;
+        transform: translate3d(0, 24px, 0);
+      }
+      body.mobile-tools-open #leftSidebar,
+      body.mobile-inspector-open #rightSidebar {
+        transform: translate3d(0, 0, 0);
+        transition-delay: 0s;
+      }
+      body.mobile-tools-open #mobileToolbar,
+      body.mobile-inspector-open #mobileToolbar,
+      body.mobile-menu-open #mobileToolbar,
+      body.mobile-export-open #mobileToolbar { display: none !important; }
       #mainWorkspace { flex: 1; min-height: 0; overflow: hidden; }
-      #canvasIntro { top: 12px; left: 16px; }
+      #canvasIntro, #wallWidthBadge { display: none !important; }
+      #roadFacingBadge { top: 12px; left: 12px; min-height: 32px; padding: 0 11px; font-size: 10px; }
       #floatingDock { display: none !important; }
+      #mobileToolbar {
+        display: grid !important;
+        width: calc(100% - 24px);
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        padding: 5px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        min-height: 54px;
+        align-items: stretch;
+        box-shadow: 0 8px 26px rgba(41, 41, 35, 0.12);
+      }
+      #mobileToolbar button {
+        min-width: 0;
+        min-height: 42px;
+        padding: 0 3px;
+        border-radius: 11px;
+        color: #646359;
+        font: 600 10px 'Inter', sans-serif;
+        transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+        touch-action: manipulation;
+      }
+      #mobileToolbar button:active { transform: scale(0.96); }
+      #mobileToolbar button.active { background: #f3e5dc; color: var(--howze-green-dark); }
+      #mobileToolbar [data-mobile-action="add"] { background: var(--howze-green); color: white; }
+      .mobile-zoom-controls {
+        position: fixed;
+        z-index: 80;
+        right: 12px;
+        bottom: calc(90px + env(safe-area-inset-bottom));
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px;
+        border: 1px solid var(--howze-line);
+        border-radius: 18px;
+        background: rgba(250, 248, 242, 0.96);
+        box-shadow: 0 5px 16px rgba(41, 41, 35, 0.12);
+        backdrop-filter: blur(12px);
+        visibility: hidden;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+        transition: opacity 180ms ease, transform 220ms ease, visibility 0s linear 220ms;
+      }
+      body.mobile-zoom-open .mobile-zoom-controls {
+        visibility: visible;
+        pointer-events: auto;
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition-delay: 0s;
+      }
+      .mobile-zoom-controls button {
+        min-width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        color: var(--howze-ink);
+        font: 600 12px 'Inter', sans-serif;
+      }
+      .mobile-zoom-controls button:hover { background: #efebe1; }
+      .mobile-zoom-title {
+        padding: 0 4px;
+        color: var(--howze-muted);
+        font: 600 11px 'Inter', sans-serif;
+      }
+      .mobile-zoom-controls .mobile-zoom-close {
+        min-width: 36px;
+        margin-left: 4px;
+        color: var(--howze-muted);
+        font-size: 18px;
+      }
+      #mobileZoomLevelText {
+        min-width: 40px;
+        color: #646359;
+        font: 10px 'JetBrains Mono', monospace;
+        text-align: center;
+      }
+      #mobileCompass { display: none; }
+      body.mobile-tools-open .mobile-zoom-controls,
+      body.mobile-inspector-open .mobile-zoom-controls,
+      body.mobile-menu-open .mobile-zoom-controls,
+      body.mobile-export-open .mobile-zoom-controls { visibility: hidden; }
+      body.walkthrough-active .mobile-zoom-controls { visibility: hidden !important; }
+      body.mobile-menu-open #mobileToolbar,
+      body.mobile-export-open #mobileToolbar,
+      body.mobile-tools-open #mobileToolbar,
+      body.mobile-inspector-open #mobileToolbar { display: none !important; }
+      .workspace-menu-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 10px 8px;
+        border-bottom: 1px solid var(--howze-line);
+        color: var(--howze-ink);
+        font: 600 12px 'Inter', sans-serif;
+      }
+      #workspaceMenu, #walkWorkspaceMenu, #exportDropdown {
+        position: fixed;
+        z-index: 80;
+        inset: auto 0 0;
+        width: 100%;
+        padding: 10px 14px max(16px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+        visibility: hidden;
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+        transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 260ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 260ms;
+        will-change: transform, opacity;
+      }
+      #workspaceMenu.mobile-sheet-open,
+      #walkWorkspaceMenu.mobile-sheet-open,
+      #exportDropdown.mobile-sheet-open {
+        visibility: visible;
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition-delay: 0s;
+      }
+      #workspaceMenu .panel-menu-item,
+      #walkWorkspaceMenu .panel-menu-item,
+      #exportDropdown button,
+      #exportDropdown label { min-height: 44px; }
+      #workspaceMenu .panel-menu-item[role="switch"],
+      #walkWorkspaceMenu .panel-menu-item[role="switch"] { justify-content: space-between; }
+      #workspaceMenu .panel-menu-item[role="switch"] .menu-switch,
+      #walkWorkspaceMenu .panel-menu-item[role="switch"] .menu-switch { margin-left: auto; }
+      .mobile-menu-only { display: flex !important; }
+      #leftSidebar, #rightSidebar { overscroll-behavior: contain; }
+      #categoryPills, #rightSidebar { scrollbar-width: thin; }
+      .mobile-quick-chip, .mobile-drawer-close, .workspace-toggle { touch-action: manipulation; }
+      .mobile-quick-chip { min-height: 34px; }
+      .mobile-drawer-heading { min-height: 54px; }
+      body.mobile-menu-open #mobileToolbar,
+      body.mobile-export-open #mobileToolbar { display: none !important; }
     }
     @media (min-width: 651px) and (max-width: 1050px) {
       body { height: 100dvh !important; }
@@ -841,7 +1093,8 @@
       #leftSidebar, #rightSidebar { width: min(370px, calc(100vw - 32px)) !important; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .tool-accordion .accordion-content, #leftSidebar, #rightSidebar {
+      .tool-accordion .accordion-content, #leftSidebar, #rightSidebar,
+      #workspaceMenu, #walkWorkspaceMenu, #exportDropdown, #mobileToolbar button {
         transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
       }
@@ -1075,26 +1328,40 @@
           </svg>
           <span>Menu</span>
         </button>
-        <button id="layoutLockBtn" class="workspace-toggle ml-1 flex" aria-pressed="false" title="Lock the current layout">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/>
-          </svg><span class="layout-lock-label">Lock</span>
-        </button>
         <div id="workspaceMenu" class="hidden">
+          <div class="workspace-menu-heading">
+            <span>Workspace options</span>
+            <button type="button" class="mobile-drawer-close" id="workspaceMenuCloseBtn" aria-label="Close workspace options">×</button>
+          </div>
           <button id="rotatePlanClockwiseBtn" class="panel-menu-item" title="Rotate the plot and every placed element clockwise">
             <span>Rotate whole plan</span><span class="menu-state">↻ 90°</span>
           </button>
           <button id="rotatePlanCounterclockwiseBtn" class="panel-menu-item" title="Rotate the plot and every placed element counterclockwise">
             <span>Rotate whole plan</span><span class="menu-state">↺ 90°</span>
           </button>
-          <button id="toggleToolsBtn" class="panel-menu-item" data-panel-toggle="tools" aria-pressed="true">
-            <span>Design tools</span><span class="menu-state">Shown</span>
+          <button id="toggleToolsBtn" class="panel-menu-item" data-panel-toggle="tools" role="switch" aria-checked="true" aria-pressed="true">
+            <span>Design tools</span><span class="menu-state">Shown</span><span class="menu-switch" aria-hidden="true"></span>
           </button>
-          <button id="toggleInspectorBtn" class="panel-menu-item" data-panel-toggle="details" aria-pressed="true">
-            <span>Plan details</span><span class="menu-state">Shown</span>
+          <button id="toggleInspectorBtn" class="panel-menu-item" data-panel-toggle="details" role="switch" aria-checked="true" aria-pressed="true">
+            <span>Plan details</span><span class="menu-state">Shown</span><span class="menu-switch" aria-hidden="true"></span>
           </button>
-          <button id="toggleWallWidthBtn" class="panel-menu-item" data-wall-width-toggle aria-pressed="true">
-            <span>Wall widths</span><span class="menu-state">Shown · 6"</span>
+          <button id="toggleWallWidthBtn" class="panel-menu-item" data-wall-width-toggle role="switch" aria-checked="true" aria-pressed="true">
+            <span>Wall widths</span><span class="menu-state">Shown · 6"</span><span class="menu-switch" aria-hidden="true"></span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="walk">
+            <span>3D walkthrough</span><span class="menu-state">Open</span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="realistic" role="switch" aria-checked="false" aria-pressed="false">
+            <span>Realistic lighting</span><span class="menu-state">Off</span><span class="menu-switch" aria-hidden="true"></span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="sun" role="switch" aria-checked="true" aria-pressed="true">
+            <span>Sunlight</span><span class="menu-state">On</span><span class="menu-switch" aria-hidden="true"></span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="lock" role="switch" aria-checked="false" aria-pressed="false">
+            <span>Layout lock</span><span class="menu-state">Unlocked</span><span class="menu-switch" aria-hidden="true"></span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="guide">
+            <span>Guided setup</span><span class="menu-state">Start</span>
           </button>
         </div>
       </div>
@@ -1119,7 +1386,7 @@
       </div>
     </div>
     <!-- Center: 3-Mode Segmented Pill Switcher -->
-    <div class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200/80">
+    <div id="viewModeSwitch" class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200/80">
       <button id="view2DBtn" class="view-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
         2D Plan
       </button>
@@ -1155,12 +1422,22 @@
         Reset
       </button>
 
+      <button id="layoutLockBtn" class="workspace-toggle flex" aria-pressed="false" title="Lock the current layout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </svg><span id="layoutLockLabel" class="layout-lock-label">Lock</span>
+      </button>
+
       <div class="relative">
-        <button id="exportMenuBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+        <button id="exportMenuBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" aria-expanded="false" aria-controls="exportDropdown">
           <span>Export image</span>
           <span class="text-[10px] opacity-70">▾</span>
         </button>
         <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-xs">
+          <div class="workspace-menu-heading">
+            <span>Export and project</span>
+            <button type="button" class="mobile-drawer-close" id="exportMenuCloseBtn" aria-label="Close export options">×</button>
+          </div>
           <button id="exportPngBtn" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium">Download floor plan (PNG)</button>
           <button id="saveJsonBtn" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium">Save Project (.json)</button>
           <label class="block w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer">
@@ -1259,6 +1536,7 @@
         <p>Choose a room, place it on your plot, then fine-tune the details.</p>
       </div>
       <div id="wallWidthBadge">WALLS · 6 IN</div>
+      <div id="roadFacingBadge" aria-live="polite"></div>
       <aside id="guidedHelpCard" aria-live="polite">
         <div class="help-kicker">Your next step</div><h3 id="guidedHelpTitle">Start with your plot</h3><p id="guidedHelpText">Set the plot size and road direction, then add your first room. HOWSE will guide you as you go.</p>
         <button id="guidedHelpAction" type="button">Start guided setup →</button>
@@ -1295,14 +1573,18 @@
                 ☰ <span class="hidden sm:inline">Panels</span>
               </button>
               <div id="walkWorkspaceMenu" class="hidden">
-                <button id="walkToggleToolsBtn" class="panel-menu-item" data-panel-toggle="tools" aria-pressed="true">
-                  <span>Design tools</span><span class="menu-state">Shown</span>
+                <div class="workspace-menu-heading">
+                  <span>Workspace panels</span>
+                  <button type="button" class="mobile-drawer-close" id="walkWorkspaceMenuCloseBtn" aria-label="Close workspace panels">×</button>
+                </div>
+                <button id="walkToggleToolsBtn" class="panel-menu-item" data-panel-toggle="tools" role="switch" aria-checked="true" aria-pressed="true">
+                  <span>Design tools</span><span class="menu-state">Shown</span><span class="menu-switch" aria-hidden="true"></span>
                 </button>
-                <button id="walkToggleInspectorBtn" class="panel-menu-item" data-panel-toggle="details" aria-pressed="true">
-                  <span>Plan details</span><span class="menu-state">Shown</span>
+                <button id="walkToggleInspectorBtn" class="panel-menu-item" data-panel-toggle="details" role="switch" aria-checked="true" aria-pressed="true">
+                  <span>Plan details</span><span class="menu-state">Shown</span><span class="menu-switch" aria-hidden="true"></span>
                 </button>
-                <button id="walkToggleWallWidthBtn" class="panel-menu-item" data-wall-width-toggle aria-pressed="true">
-                  <span>Wall widths</span><span class="menu-state">Shown · 6"</span>
+                <button id="walkToggleWallWidthBtn" class="panel-menu-item" data-wall-width-toggle role="switch" aria-checked="true" aria-pressed="true">
+                  <span>Wall widths</span><span class="menu-state">Shown · 6"</span><span class="menu-switch" aria-hidden="true"></span>
                 </button>
               </div>
             </div>
@@ -1368,10 +1650,19 @@
       <nav id="mobileToolbar" class="hidden" aria-label="Quick workspace controls">
         <button data-mobile-action="add" aria-label="Open room and furniture tools">＋ Add</button>
         <button data-mobile-action="details" aria-label="Open plan details">Plan</button>
-        <button data-mobile-action="view" aria-label="Switch between 2D and 3D">3D View</button>
-        <button data-mobile-action="sun" aria-label="Toggle sunlight">☀ Sun</button>
-        <button data-mobile-action="lock" aria-label="Lock the current layout">Lock</button>
+        <button data-mobile-action="view-2d" aria-label="Show 2D plan">2D</button>
+        <button data-mobile-action="view-3d" aria-label="Show 3D view">3D</button>
+        <button data-mobile-action="zoom" aria-label="Open zoom controls" aria-expanded="false">Zoom</button>
+        <button data-mobile-action="more" aria-label="Open more workspace options">More</button>
       </nav>
+      <div id="mobileZoomSheet" class="mobile-zoom-controls" role="group" aria-label="Zoom controls" aria-hidden="true" inert>
+        <span class="mobile-zoom-title">Zoom</span>
+        <button id="mobileZoomOutBtn" type="button" aria-label="Zoom out">−</button>
+        <span id="mobileZoomLevelText">100%</span>
+        <button id="mobileZoomInBtn" type="button" aria-label="Zoom in">+</button>
+        <button id="mobileFitViewBtn" type="button" aria-label="Fit view to screen">Fit</button>
+        <button id="mobileZoomCloseBtn" class="mobile-zoom-close" type="button" aria-label="Close zoom controls">×</button>
+      </div>
     </main>
 
     <!-- CONTEXTUAL RIGHT INSPECTOR PANEL (296px) -->
@@ -2316,22 +2607,44 @@ function resizeCanvas() {
   render2D();
 }
 
+function updateZoomDisplay() {
+  const percentage = Math.round((state.cam2D.zoom / 9) * 100) + '%';
+  document.getElementById('zoomLevelText').textContent = percentage;
+  document.getElementById('mobileZoomLevelText').textContent = percentage;
+}
+
+function setZoom(zoom, anchorX, anchorY) {
+  const rect = canvas.getBoundingClientRect();
+  const x = anchorX ?? rect.width / 2;
+  const y = anchorY ?? rect.height / 2;
+  const worldX = (x - state.cam2D.offsetX) / state.cam2D.zoom;
+  const worldY = (y - state.cam2D.offsetY) / state.cam2D.zoom;
+  state.cam2D.zoom = Math.max(3, Math.min(26, zoom));
+  state.cam2D.offsetX = x - worldX * state.cam2D.zoom;
+  state.cam2D.offsetY = y - worldY * state.cam2D.zoom;
+  updateZoomDisplay();
+  render2D();
+}
+
+function updateRoadFacingBadge() {
+  const directions = { N: 'NORTH', E: 'EAST', S: 'SOUTH', W: 'WEST' };
+  const badge = document.getElementById('roadFacingBadge');
+  badge.textContent = `ROAD FACING · ${directions[state.facing] || 'SOUTH'}`;
+}
+
 function fitPlotToScreen() {
   const rect = canvas.parentElement.getBoundingClientRect();
-  const roads = state.roadEdges && state.roadEdges.length ? state.roadEdges : [state.facing];
-  const hasHorizontalRoad = roads.some(edge => edge === 'N' || edge === 'S');
-  const hasVerticalRoad = roads.some(edge => edge === 'E' || edge === 'W');
-  const leftMargin = roads.includes('W') ? state.roadWidth + 8 : 0;
-  const rightMargin = roads.includes('E') ? state.roadWidth + 8 : 0;
-  const topMargin = roads.includes('N') ? state.roadWidth + 8 : 0;
-  const bottomMargin = roads.includes('S') ? state.roadWidth + 8 : 0;
-  const siteW = state.plotW + leftMargin + rightMargin + (hasHorizontalRoad ? 48 : 0);
-  const siteD = state.plotD + topMargin + bottomMargin + (hasVerticalRoad ? 48 : 0);
-  const zoom = Math.max(3, Math.min(20, Math.floor(Math.min((rect.width - 140) / siteW, (rect.height - 170) / siteD))));
+  const mobile = window.matchMedia('(max-width: 650px)').matches;
+  const siteW = state.plotW;
+  const siteD = state.plotD;
+  const reservedWidth = mobile ? 32 : 140;
+  const reservedHeight = mobile ? 112 : 170;
+  const zoom = Math.max(3, Math.min(20, Math.floor(Math.min((rect.width - reservedWidth) / siteW, (rect.height - reservedHeight) / siteD))));
   state.cam2D.zoom = zoom;
-  state.cam2D.offsetX = (rect.width - siteW * zoom) / 2 + (leftMargin + (hasHorizontalRoad ? 24 : 0)) * zoom;
-  state.cam2D.offsetY = (rect.height - siteD * zoom) / 2 + (topMargin + (hasVerticalRoad ? 24 : 0)) * zoom - 22;
-  document.getElementById('zoomLevelText').textContent = Math.round((zoom / 9) * 100) + '%';
+  state.cam2D.offsetX = (rect.width - siteW * zoom) / 2;
+  state.cam2D.offsetY = (rect.height - siteD * zoom) / 2 - 22;
+  updateZoomDisplay();
+  updateRoadFacingBadge();
 }
 
 function screenToWorld(sx, sy) {
@@ -2363,24 +2676,18 @@ function tracePlotBoundary(ctx, x, y, w, h) {
 }
 
 function getFloorCompareCamera(width, height) {
-  const roads = state.roadEdges && state.roadEdges.length ? state.roadEdges : [state.facing];
-  const hasHorizontalRoad = roads.some(edge => edge === 'N' || edge === 'S');
-  const hasVerticalRoad = roads.some(edge => edge === 'E' || edge === 'W');
-  const leftMargin = roads.includes('W') ? state.roadWidth + 8 : 0;
-  const rightMargin = roads.includes('E') ? state.roadWidth + 8 : 0;
-  const topMargin = roads.includes('N') ? state.roadWidth + 8 : 0;
-  const bottomMargin = roads.includes('S') ? state.roadWidth + 8 : 0;
-  const siteW = state.plotW + leftMargin + rightMargin + (hasHorizontalRoad ? 48 : 0);
-  const siteD = state.plotD + topMargin + bottomMargin + (hasVerticalRoad ? 48 : 0);
+  const siteW = state.plotW;
+  const siteD = state.plotD;
   const zoom = Math.max(1, Math.min(20, Math.floor(Math.min((width - 72) / siteW, (height - 72) / siteD))));
   return {
     zoom,
-    offsetX: (width - siteW * zoom) / 2 + (leftMargin + (hasHorizontalRoad ? 24 : 0)) * zoom,
-    offsetY: (height - siteD * zoom) / 2 + (topMargin + (hasVerticalRoad ? 24 : 0)) * zoom - 8
+    offsetX: (width - siteW * zoom) / 2,
+    offsetY: (height - siteD * zoom) / 2 - 8
   };
 }
 
 function render2D() {
+  updateRoadFacingBadge();
   if (state.viewMode !== '2d') return;
   const rect = canvas.parentElement.getBoundingClientRect();
   const W = rect.width;
@@ -2435,57 +2742,8 @@ function renderFloorPlan(W, H) {
   const sun = getSunInfo();
   document.getElementById('sunTimeLabel').textContent = sun.timeStr;
 
-  // 1. Roads can border any combination of plot edges.
-  const roadSize = state.roadWidth * z;
-  const roads = state.roadEdges && state.roadEdges.length ? state.roadEdges : [state.facing];
-  const highTechStreet = state.streetStyle === 'hightech';
-  const roadSurface = highTechStreet ? '#474a4d' : '#c9c4ba';
-  const roadMarking = highTechStreet ? '#e5b845' : '#fbfaf6';
-  const roadNames = { E: 'EAST', N: 'NORTH', S: 'SOUTH', W: 'WEST' };
-  roads.forEach(edge => {
-    const horizontal = edge === 'N' || edge === 'S';
-    const bounds = edge === 'N'
-      ? { x: ox - 24 * z, y: oy - roadSize - 8 * z, w: pw + 48 * z, h: roadSize }
-      : edge === 'S'
-        ? { x: ox - 24 * z, y: oy + pd + 8 * z, w: pw + 48 * z, h: roadSize }
-        : edge === 'E'
-          ? { x: ox + pw + 8 * z, y: oy - 24 * z, w: roadSize, h: pd + 48 * z }
-          : { x: ox - roadSize - 8 * z, y: oy - 24 * z, w: roadSize, h: pd + 48 * z };
-    ctx.fillStyle = roadSurface;
-    ctx.beginPath();
-    ctx.roundRect(bounds.x, bounds.y, bounds.w, bounds.h, 8);
-    ctx.fill();
-
-    ctx.strokeStyle = roadMarking;
-    ctx.setLineDash([10, 10]);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (horizontal) {
-      ctx.moveTo(bounds.x + 12, bounds.y + bounds.h / 2);
-      ctx.lineTo(bounds.x + bounds.w - 12, bounds.y + bounds.h / 2);
-    } else {
-      ctx.moveTo(bounds.x + bounds.w / 2, bounds.y + 12);
-      ctx.lineTo(bounds.x + bounds.w / 2, bounds.y + bounds.h - 12);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = highTechStreet ? '#f5f0e5' : '#55534d';
-    ctx.font = '600 10px "Inter", sans-serif';
-    ctx.textAlign = 'center';
-    const label = `${state.roadWidth}' ${roadNames[edge]} · ${highTechStreet ? 'HIGH-TECH BOULEVARD' : 'RESIDENTIAL STREET'}`;
-    if (horizontal) {
-      ctx.fillText(label, bounds.x + bounds.w / 2, bounds.y + bounds.h / 2 + 4);
-    } else {
-      ctx.save();
-      ctx.translate(bounds.x + bounds.w / 2, bounds.y + bounds.h / 2);
-      ctx.rotate(edge === 'E' ? Math.PI / 2 : -Math.PI / 2);
-      ctx.fillText(label, 0, 4);
-      ctx.restore();
-    }
-  });
-
-  // 2. Plot Card Surface with Soft Architectural Shadow
+  const mobile = window.matchMedia('(max-width: 650px)').matches;
+  // Plot card surface with a soft architectural shadow.
   ctx.save();
   ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
   ctx.shadowBlur = 24;
@@ -2549,7 +2807,7 @@ function renderFloorPlan(W, H) {
   }
 
   // 4. Vastu Overlay (Clean Sector Labels & Soft Tints)
-  if (state.showVastu) {
+  if (state.showVastu && !mobile) {
     ctx.save();
     ctx.beginPath();
     tracePlotBoundary(ctx, ox, oy, pw, pd);
@@ -2693,7 +2951,7 @@ function renderFloorPlan(W, H) {
   ctx.restore();
 
   // 7. Minimalist North Compass & Sun Indicator (Top Right)
-  drawMinimalCompass(ctx, W - 54, 54, sun);
+  if (!mobile) drawMinimalCompass(ctx, W - 54, 54, sun);
   ctx.fillStyle = '#7b8377';
   ctx.font = '600 9px "Inter", sans-serif';
   ctx.textAlign = 'right';
@@ -2938,9 +3196,8 @@ window.addEventListener('touchend', () => { dragMode = null; });
 canvas.addEventListener('wheel', e => {
   if (state.viewMode !== '2d') return;
   e.preventDefault();
-  state.cam2D.zoom = Math.max(4, Math.min(26, state.cam2D.zoom + (e.deltaY < 0 ? 1 : -1)));
-  document.getElementById('zoomLevelText').textContent = Math.round((state.cam2D.zoom / 9) * 100) + '%';
-  render2D();
+  const pos = getPointerPos(e);
+  setZoom(state.cam2D.zoom + (e.deltaY < 0 ? 1 : -1), pos.x, pos.y);
 }, { passive: false });
 
 // --- 8. THREE.JS 3D ARCHITECTURAL MODEL & 3D WALKTHROUGH ---
@@ -2965,6 +3222,42 @@ let walkState = {
   isoPhi: Math.PI / 3.2,
   isoDist: 75
 };
+
+function get3DViewFitDistance() {
+  const container = document.getElementById('threeContainer');
+  const aspect = container.clientWidth / Math.max(container.clientHeight, 1);
+  const verticalFov = (camera?.fov || 56) * Math.PI / 180;
+  const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(aspect, 0.1));
+  const width = state.plotW + 40;
+  const depth = state.plotD + 40;
+  const projectedWidth = Math.abs(Math.cos(walkState.isoTheta)) * width
+    + Math.abs(Math.sin(walkState.isoTheta)) * depth;
+  const projectedDepth = Math.abs(Math.sin(walkState.isoTheta)) * width
+    + Math.abs(Math.cos(walkState.isoTheta)) * depth;
+  const verticalSpan = projectedDepth * Math.sin(walkState.isoPhi) + 12;
+  const horizontalFit = projectedWidth / (2 * Math.tan(horizontalFov / 2));
+  const verticalFit = verticalSpan / (2 * Math.tan(verticalFov / 2));
+  return Math.max(75, horizontalFit, verticalFit) * 1.12;
+}
+
+function update3DCameraFarPlane() {
+  if (!camera) return;
+  const sceneRadius = Math.hypot(state.plotW + 40, state.plotD + 40) + 20;
+  camera.far = Math.max(500, walkState.isoDist + sceneRadius);
+  camera.updateProjectionMatrix();
+}
+
+function update3DZoomDisplay() {
+  document.getElementById('mobileZoomLevelText').textContent =
+    `${Math.round(get3DViewFitDistance() / walkState.isoDist * 100)}%`;
+}
+
+function adjust3DZoom(direction) {
+  const maxDistance = Math.max(140, get3DViewFitDistance() * 2);
+  walkState.isoDist = Math.max(25, Math.min(maxDistance, walkState.isoDist * (direction > 0 ? 0.85 : 1.18)));
+  update3DCameraFarPlane();
+  update3DZoomDisplay();
+}
 
 function initThree() {
   const container = document.getElementById('threeContainer');
@@ -3017,14 +3310,42 @@ function initThree() {
   scene.add(avatarGroup);
 
   const dom = renderer.domElement;
-  dom.addEventListener('mousedown', e => {
+  const activePointers = new Map();
+  let lastPinchDistance = 0;
+  const maxZoomDistance = () => Math.max(140, get3DViewFitDistance() * 2);
+  const pinchDistance = () => {
+    const points = [...activePointers.values()];
+    if (points.length < 2) return 0;
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+  };
+  dom.style.touchAction = 'none';
+  dom.addEventListener('pointerdown', e => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerType === 'touch' && activePointers.size > 1) {
+      walkState.isDragging = false;
+      lastPinchDistance = pinchDistance();
+      return;
+    }
     walkState.isDragging = true;
     walkState.lastMouse = { x: e.clientX, y: e.clientY };
   });
-  window.addEventListener('mousemove', e => {
+  window.addEventListener('pointermove', e => {
+    if (!activePointers.has(e.pointerId)) return;
+    const previous = activePointers.get(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size > 1) {
+      const distance = pinchDistance();
+      if (state.viewMode === '3d_iso' && distance && lastPinchDistance) {
+        walkState.isoDist = Math.max(25, Math.min(maxZoomDistance(), walkState.isoDist * lastPinchDistance / distance));
+        update3DCameraFarPlane();
+        update3DZoomDisplay();
+      }
+      lastPinchDistance = distance;
+      return;
+    }
     if (!walkState.isDragging || state.viewMode === '2d') return;
-    const dx = e.clientX - walkState.lastMouse.x;
-    const dy = e.clientY - walkState.lastMouse.y;
+    const dx = e.clientX - previous.x;
+    const dy = e.clientY - previous.y;
     walkState.lastMouse = { x: e.clientX, y: e.clientY };
 
     if (state.viewMode === '3d_iso') {
@@ -3035,11 +3356,19 @@ function initThree() {
       walkState.pitch = Math.max(-0.85, Math.min(0.85, walkState.pitch - dy * 0.0045));
     }
   });
-  window.addEventListener('mouseup', () => { walkState.isDragging = false; });
+  const releasePointer = e => {
+    activePointers.delete(e.pointerId);
+    walkState.isDragging = false;
+    lastPinchDistance = 0;
+  };
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
 
   dom.addEventListener('wheel', e => {
     if (state.viewMode === '3d_iso') {
-      walkState.isoDist = Math.max(25, Math.min(140, walkState.isoDist + e.deltaY * 0.04));
+      walkState.isoDist = Math.max(25, Math.min(maxZoomDistance(), walkState.isoDist + e.deltaY * 0.04));
+      update3DCameraFarPlane();
+      update3DZoomDisplay();
     }
   }, { passive: true });
 
@@ -3151,7 +3480,9 @@ function rebuild3DScene() {
   buildingGroup.add(lawn);
 
   // Street context can border one edge or form a corner lot.
-  const roads = state.roadEdges && state.roadEdges.length ? state.roadEdges : [state.facing];
+  const roads = window.matchMedia('(max-width: 650px)').matches
+    ? []
+    : (state.roadEdges && state.roadEdges.length ? state.roadEdges : [state.facing]);
   const highTechStreet = state.streetStyle === 'hightech';
   const roadMaterial = new THREE.MeshStandardMaterial({
     color: highTechStreet ? 0x36393b : 0x77736b,
@@ -4417,13 +4748,21 @@ function updateInspectorUI() {
   }
 }
 
+function syncToggleSwitch(selector, enabled) {
+  document.querySelectorAll(selector).forEach(button => {
+    button.setAttribute('aria-checked', String(enabled));
+    button.setAttribute('aria-pressed', String(enabled));
+  });
+}
+
 function updateLayoutLockUI() {
   const button = document.getElementById('layoutLockBtn');
   button.setAttribute('aria-pressed', String(state.layoutLocked));
+  button.setAttribute('aria-checked', String(state.layoutLocked));
   button.title = state.layoutLocked ? 'Unlock the current layout' : 'Lock the current layout';
   button.setAttribute('aria-label', button.title);
-  button.querySelector('.layout-lock-label').textContent = state.layoutLocked ? 'Locked' : 'Lock';
-  document.querySelector('[data-mobile-action="lock"]').textContent = state.layoutLocked ? '🔒 Locked' : 'Lock';
+  document.getElementById('layoutLockLabel').textContent = state.layoutLocked ? 'Locked' : 'Lock';
+  syncToggleSwitch('[data-mobile-menu-action="lock"]', state.layoutLocked);
   updateInspectorUI();
   updateMobileToolbar();
 }
@@ -4608,11 +4947,13 @@ document.getElementById('mobileMoreToolsBtn').onclick = event => {
 document.getElementById('rotatePlanClockwiseBtn').onclick = () => {
   document.getElementById('workspaceMenu').classList.add('hidden');
   document.getElementById('workspaceMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-menu-open');
   rotateWholePlan('clockwise');
 };
 document.getElementById('rotatePlanCounterclockwiseBtn').onclick = () => {
   document.getElementById('workspaceMenu').classList.add('hidden');
   document.getElementById('workspaceMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-menu-open');
   rotateWholePlan('counterclockwise');
 };
 
@@ -4632,10 +4973,12 @@ document.getElementById('wallMountHeight').onchange = e => {
 const updateWallWidthMenu = () => {
   document.querySelectorAll('[data-wall-width-toggle]').forEach(button => {
     button.setAttribute('aria-pressed', String(state.showWallWidth));
+    button.setAttribute('aria-checked', String(state.showWallWidth));
     button.querySelector('.menu-state').textContent = state.showWallWidth
       ? `Shown · ${Math.round(state.wallWidth * 12)}"`
       : 'Hidden';
   });
+  syncToggleSwitch('[data-wall-width-toggle]', state.showWallWidth);
 };
 
 document.querySelectorAll('[data-wall-width-toggle]').forEach(button => {
@@ -4650,6 +4993,25 @@ document.querySelectorAll('[data-wall-width-toggle]').forEach(button => {
   };
 });
 
+const setMobileSheet = (menuId, open) => {
+  const menu = document.getElementById(menuId);
+  if (!menu) return;
+  if (!window.matchMedia('(max-width: 650px)').matches) {
+    menu.classList.toggle('hidden', !open);
+    return;
+  }
+  if (open) {
+    menu.classList.remove('hidden');
+    requestAnimationFrame(() => menu.classList.add('mobile-sheet-open'));
+  } else {
+    menu.classList.remove('mobile-sheet-open');
+    const closeDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 270;
+    window.setTimeout(() => {
+      if (!menu.classList.contains('mobile-sheet-open')) menu.classList.add('hidden');
+    }, closeDelay);
+  }
+};
+
 const setPanelVisibility = (panel, visible, isMobile) => {
   const mobileClass = panel === 'tools' ? 'mobile-tools-open' : 'mobile-inspector-open';
   const activeClass = panel === 'tools' ? 'tools-hidden' : 'inspector-hidden';
@@ -4659,6 +5021,7 @@ const setPanelVisibility = (panel, visible, isMobile) => {
   const syncPanelButton = (targetPanel, isVisible) => {
     document.querySelectorAll(`[data-panel-toggle="${targetPanel}"]`).forEach(button => {
       button.setAttribute('aria-pressed', String(isVisible));
+      button.setAttribute('aria-checked', String(isVisible));
       button.querySelector('.menu-state').textContent = isMobile
         ? (isVisible ? 'Open' : 'Closed')
         : (isVisible ? 'Shown' : 'Hidden');
@@ -4672,9 +5035,16 @@ const setPanelVisibility = (panel, visible, isMobile) => {
   document.body.classList.toggle(mobileClass, isMobile && visible);
   document.body.classList.toggle(activeClass, !visible);
   syncPanelButton(panel, visible);
-  document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu').forEach(menu => menu.classList.add('hidden'));
+  if (isMobile) {
+    setMobileSheet('workspaceMenu', false);
+    setMobileSheet('walkWorkspaceMenu', false);
+  } else {
+    document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu').forEach(menu => menu.classList.add('hidden'));
+  }
   document.querySelectorAll('#workspaceMenuBtn, #walkWorkspaceMenuBtn').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  document.body.classList.remove('mobile-menu-open');
   updateMobileToolbar();
+  if (isMobile) return;
   requestAnimationFrame(() => {
     resizeCanvas();
     if (state.viewMode !== '2d' && renderer) {
@@ -4692,7 +5062,8 @@ const setPanelVisibility = (panel, visible, isMobile) => {
 
 document.querySelectorAll('#leftSidebar, #rightSidebar').forEach(sidebar => {
   sidebar.addEventListener('transitionend', event => {
-    if (event.target !== sidebar || event.propertyName !== 'width') return;
+    if (event.target !== sidebar || event.propertyName !== 'width'
+      || window.matchMedia('(max-width: 650px)').matches) return;
     resizeCanvas();
     if (state.viewMode !== '2d' && renderer) {
       const rect = document.getElementById('threeContainer').getBoundingClientRect();
@@ -4717,6 +5088,7 @@ let isMobileWorkspace = window.matchMedia('(max-width: 1050px)').matches;
   if (isMobileWorkspace) document.body.classList.toggle(hiddenClass, !visible);
   document.querySelectorAll(`[data-panel-toggle="${panel}"]`).forEach(button => {
     button.setAttribute('aria-pressed', String(visible));
+    button.setAttribute('aria-checked', String(visible));
     button.querySelector('.menu-state').textContent = isMobileWorkspace
       ? (visible ? 'Open' : 'Closed')
       : (visible ? 'Shown' : 'Hidden');
@@ -4744,14 +5116,19 @@ function syncResponsivePanels() {
   if (compact === isMobileWorkspace) return;
   isMobileWorkspace = compact;
   document.body.classList.remove('mobile-tools-open', 'mobile-inspector-open');
+  document.body.classList.remove('mobile-menu-open', 'mobile-export-open');
   document.body.classList.toggle('tools-hidden', compact);
   document.body.classList.toggle('inspector-hidden', compact);
-  document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu').forEach(menu => menu.classList.add('hidden'));
+  document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu, #exportDropdown').forEach(menu => {
+    menu.classList.add('hidden');
+    menu.classList.remove('mobile-sheet-open');
+  });
   document.querySelectorAll('#workspaceMenuBtn, #walkWorkspaceMenuBtn').forEach(button => button.setAttribute('aria-expanded', 'false'));
   ['tools', 'details'].forEach(panel => {
     const visible = !compact;
     document.querySelectorAll(`[data-panel-toggle="${panel}"]`).forEach(button => {
       button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-checked', String(visible));
       button.querySelector('.menu-state').textContent = compact ? 'Closed' : 'Shown';
     });
   });
@@ -4762,20 +5139,44 @@ const setWorkspaceMenu = (menuId, buttonId) => {
   const menu = document.getElementById(menuId);
   const button = document.getElementById(buttonId);
   button.onclick = () => {
-    const opening = menu.classList.contains('hidden');
-    document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu').forEach(otherMenu => otherMenu.classList.add('hidden'));
+    const opening = window.matchMedia('(max-width: 650px)').matches
+      ? !menu.classList.contains('mobile-sheet-open')
+      : menu.classList.contains('hidden');
+    ['workspaceMenu', 'walkWorkspaceMenu'].forEach(otherId => {
+      if (otherId !== menuId) setMobileSheet(otherId, false);
+    });
     document.querySelectorAll('#workspaceMenuBtn, #walkWorkspaceMenuBtn').forEach(otherButton => otherButton.setAttribute('aria-expanded', 'false'));
-    menu.classList.toggle('hidden', !opening);
+    setMobileSheet(menuId, opening);
     button.setAttribute('aria-expanded', String(opening));
+    if (['workspaceMenu', 'walkWorkspaceMenu'].includes(menuId) && window.matchMedia('(max-width: 650px)').matches) {
+      document.body.classList.toggle('mobile-menu-open', opening);
+    }
+    updateMobileToolbar();
   };
 };
 setWorkspaceMenu('workspaceMenu', 'workspaceMenuBtn');
 setWorkspaceMenu('walkWorkspaceMenu', 'walkWorkspaceMenuBtn');
 
+document.getElementById('workspaceMenuCloseBtn').onclick = () => {
+  setMobileSheet('workspaceMenu', false);
+  document.getElementById('workspaceMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-menu-open');
+  updateMobileToolbar();
+};
+document.getElementById('walkWorkspaceMenuCloseBtn').onclick = () => {
+  setMobileSheet('walkWorkspaceMenu', false);
+  document.getElementById('walkWorkspaceMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-menu-open');
+  updateMobileToolbar();
+};
+
 document.addEventListener('pointerdown', event => {
-  if (event.target.closest('#workspaceToggles, #walkWorkspaceMenuBtn, #walkWorkspaceMenu')) return;
-  document.querySelectorAll('#workspaceMenu, #walkWorkspaceMenu').forEach(menu => menu.classList.add('hidden'));
+  if (event.target.closest('#workspaceToggles, #workspaceMenu, #walkWorkspaceMenuBtn, #walkWorkspaceMenu')) return;
+  setMobileSheet('workspaceMenu', false);
+  setMobileSheet('walkWorkspaceMenu', false);
   document.querySelectorAll('#workspaceMenuBtn, #walkWorkspaceMenuBtn').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  document.body.classList.remove('mobile-menu-open');
+  updateMobileToolbar();
 });
 
 document.getElementById('paletteSearch').oninput = e => {
@@ -4827,6 +5228,7 @@ function setViewMode(mode) {
   }
   state.viewMode = mode;
   document.body.classList.toggle('walkthrough-active', mode === 'walk');
+  document.body.classList.toggle('view-3d-active', mode !== '2d');
   document.querySelectorAll('#view2DBtn, #view3DIsoBtn, #viewWalkBtn').forEach(b => {
     b.className = 'view-pill px-3.5 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition';
   });
@@ -4841,6 +5243,7 @@ function setViewMode(mode) {
     c3d.classList.add('hidden');
     hudWalk.classList.add('hidden');
     resizeCanvas();
+    updateZoomDisplay();
   } else {
     const activeId = mode === '3d_iso' ? 'view3DIsoBtn' : 'viewWalkBtn';
     document.getElementById(activeId).className = 'view-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
@@ -4853,6 +5256,11 @@ function setViewMode(mode) {
     camera.aspect = rect.width / rect.height;
     camera.updateProjectionMatrix();
     renderer.setSize(rect.width, rect.height);
+    if (mode === '3d_iso' && window.matchMedia('(max-width: 650px)').matches) {
+      walkState.isoDist = get3DViewFitDistance();
+      update3DCameraFarPlane();
+      update3DZoomDisplay();
+    }
     if (mode === 'walk') {
       walkState.pos.set(0, state.currentFloor * 10 + 5.5, state.plotD / 2 - 4);
       walkState.yaw = 0;
@@ -4870,26 +5278,69 @@ document.getElementById('viewWalkBtn').onclick = () => setViewMode('walk');
 function updateMobileToolbar() {
   const toolsOpen = document.body.classList.contains('mobile-tools-open');
   const detailsOpen = document.body.classList.contains('mobile-inspector-open');
+  const menuOpen = document.body.classList.contains('mobile-menu-open');
+  const zoomOpen = document.body.classList.contains('mobile-zoom-open');
+  const zoomSheet = document.getElementById('mobileZoomSheet');
+  zoomSheet.inert = !zoomOpen;
+  zoomSheet.setAttribute('aria-hidden', String(!zoomOpen));
   document.querySelector('[data-mobile-action="add"]').classList.toggle('active', toolsOpen);
   document.querySelector('[data-mobile-action="details"]').classList.toggle('active', detailsOpen);
-  const viewButton = document.querySelector('[data-mobile-action="view"]');
-  viewButton.textContent = state.viewMode === '2d' ? '3D View' : '2D Plan';
-  viewButton.classList.toggle('active', state.viewMode !== '2d');
-  document.querySelector('[data-mobile-action="sun"]').classList.toggle('active', state.showSun);
-  document.querySelector('[data-mobile-action="lock"]').classList.toggle('active', state.layoutLocked);
+  document.querySelector('[data-mobile-action="view-2d"]').classList.toggle('active', state.viewMode === '2d');
+  document.querySelector('[data-mobile-action="view-3d"]').classList.toggle('active', state.viewMode === '3d_iso');
+  document.querySelector('[data-mobile-action="zoom"]').classList.toggle('active', zoomOpen);
+  document.querySelector('[data-mobile-action="zoom"]').setAttribute('aria-expanded', String(zoomOpen));
+  document.querySelector('[data-mobile-action="more"]').classList.toggle('active', menuOpen);
+  const realisticButton = document.querySelector('[data-mobile-menu-action="realistic"]');
+  const sunButton = document.querySelector('[data-mobile-menu-action="sun"]');
+  const lockButton = document.querySelector('[data-mobile-menu-action="lock"]');
+  syncToggleSwitch('[data-mobile-menu-action="realistic"]', state.realisticView);
+  realisticButton.querySelector('.menu-state').textContent = state.realisticView ? 'On' : 'Off';
+  syncToggleSwitch('[data-mobile-menu-action="sun"]', state.showSun);
+  sunButton.querySelector('.menu-state').textContent = state.showSun ? 'On' : 'Off';
+  syncToggleSwitch('[data-mobile-menu-action="lock"]', state.layoutLocked);
+  lockButton.querySelector('.menu-state').textContent = state.layoutLocked ? 'Locked' : 'Unlocked';
 }
 
 document.querySelectorAll('[data-mobile-action]').forEach(button => {
   button.onclick = () => {
     switch (button.dataset.mobileAction) {
       case 'add':
+        document.body.classList.remove('mobile-zoom-open');
         setPanelVisibility('tools', true, true);
         break;
       case 'details':
+        document.body.classList.remove('mobile-zoom-open');
         setPanelVisibility('details', true, true);
         break;
-      case 'view':
-        setViewMode(state.viewMode === '2d' ? '3d_iso' : '2d');
+      case 'view-2d':
+        document.body.classList.remove('mobile-zoom-open');
+        setViewMode('2d');
+        break;
+      case 'view-3d':
+        document.body.classList.remove('mobile-zoom-open');
+        setViewMode('3d_iso');
+        break;
+      case 'zoom':
+        document.body.classList.toggle('mobile-zoom-open');
+        updateMobileToolbar();
+        break;
+      case 'more':
+        document.body.classList.remove('mobile-zoom-open');
+        document.getElementById('workspaceMenuBtn').click();
+        break;
+    }
+  };
+});
+
+document.querySelectorAll('[data-mobile-menu-action]').forEach(button => {
+  button.onclick = () => {
+    switch (button.dataset.mobileMenuAction) {
+      case 'walk':
+        setViewMode('walk');
+        break;
+      case 'realistic':
+        state.realisticView = !state.realisticView;
+        updateRealisticView();
         break;
       case 'sun':
         document.getElementById('dockSunBtn').click();
@@ -4897,7 +5348,11 @@ document.querySelectorAll('[data-mobile-action]').forEach(button => {
       case 'lock':
         document.getElementById('layoutLockBtn').click();
         break;
+      case 'guide':
+        document.getElementById('guidedLaunchBtn').click();
+        break;
     }
+    document.getElementById('workspaceMenuCloseBtn').click();
   };
 });
 const updateRealisticView = () => {
@@ -4918,6 +5373,7 @@ const updateRealisticView = () => {
     sunLight.shadow.needsUpdate = true;
     if (state.viewMode !== '2d') rebuild3DScene();
   }
+  updateMobileToolbar();
 };
 document.getElementById('realisticViewBtn').onclick = () => {
   state.realisticView = !state.realisticView;
@@ -5318,16 +5774,40 @@ document.getElementById('redoBtn').onclick = () => {
   recalcAll();
 };
 document.getElementById('zoomInBtn').onclick = () => {
-  state.cam2D.zoom = Math.min(26, state.cam2D.zoom + 2);
-  document.getElementById('zoomLevelText').textContent = Math.round((state.cam2D.zoom / 9) * 100) + '%';
-  render2D();
+  setZoom(state.cam2D.zoom + 2);
 };
 document.getElementById('zoomOutBtn').onclick = () => {
-  state.cam2D.zoom = Math.max(4, state.cam2D.zoom - 2);
-  document.getElementById('zoomLevelText').textContent = Math.round((state.cam2D.zoom / 9) * 100) + '%';
-  render2D();
+  setZoom(state.cam2D.zoom - 2);
 };
 document.getElementById('fitViewBtn').onclick = () => { fitPlotToScreen(); render2D(); };
+document.getElementById('mobileZoomInBtn').onclick = () => {
+  if (state.viewMode === '3d_iso') adjust3DZoom(1);
+  else setZoom(state.cam2D.zoom + 2);
+};
+document.getElementById('mobileZoomOutBtn').onclick = () => {
+  if (state.viewMode === '3d_iso') adjust3DZoom(-1);
+  else setZoom(state.cam2D.zoom - 2);
+};
+document.getElementById('mobileFitViewBtn').onclick = () => {
+  if (state.viewMode === '3d_iso') {
+    walkState.isoDist = get3DViewFitDistance();
+    update3DCameraFarPlane();
+    update3DZoomDisplay();
+  } else {
+    fitPlotToScreen();
+    render2D();
+  }
+};
+document.getElementById('mobileZoomCloseBtn').onclick = () => {
+  document.body.classList.remove('mobile-zoom-open');
+  updateMobileToolbar();
+};
+document.addEventListener('pointerdown', event => {
+  if (!document.body.classList.contains('mobile-zoom-open')
+    || event.target.closest('#mobileZoomSheet, [data-mobile-action="zoom"]')) return;
+  document.body.classList.remove('mobile-zoom-open');
+  updateMobileToolbar();
+});
 
 document.getElementById('templateSelect').onchange = e => {
   if (state.layoutLocked) {
@@ -5352,9 +5832,27 @@ document.getElementById('resetBtn').onclick = () => {
 // Export Dropdown
 document.getElementById('exportMenuBtn').onclick = e => {
   e.stopPropagation();
-  document.getElementById('exportDropdown').classList.toggle('hidden');
+  const dropdown = document.getElementById('exportDropdown');
+  const mobile = window.matchMedia('(max-width: 650px)').matches;
+  const opening = mobile ? !dropdown.classList.contains('mobile-sheet-open') : dropdown.classList.contains('hidden');
+  setMobileSheet('exportDropdown', opening);
+  document.getElementById('exportMenuBtn').setAttribute('aria-expanded', String(opening));
+  if (mobile) {
+    document.body.classList.toggle('mobile-export-open', opening);
+  }
 };
-window.addEventListener('click', () => document.getElementById('exportDropdown').classList.add('hidden'));
+document.getElementById('exportMenuCloseBtn').onclick = () => {
+  setMobileSheet('exportDropdown', false);
+  document.getElementById('exportMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-export-open');
+  updateMobileToolbar();
+};
+window.addEventListener('click', () => {
+  setMobileSheet('exportDropdown', false);
+  document.getElementById('exportMenuBtn').setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('mobile-export-open');
+  updateMobileToolbar();
+});
 
 document.getElementById('exportPngBtn').onclick = () => {
   if (state.viewMode !== '2d') setViewMode('2d');
@@ -5646,6 +6144,11 @@ function resizeWorkspace() {
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
       renderer.setSize(rect.width, rect.height);
+      if (state.viewMode === '3d_iso' && window.matchMedia('(max-width: 650px)').matches) {
+        walkState.isoDist = get3DViewFitDistance();
+        update3DCameraFarPlane();
+        update3DZoomDisplay();
+      }
     }
   }
   fitPlotToScreen();
