@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOWSE — Design, Visualize & Plan</title>
+  <title>HOWSE — Design, Plan & Visualize</title>
   <meta name="description" content="HOWSE is a simple floor plan studio to design, visualize, and check Vastu for your home." />
   <script>
     const howzeLoaderVariants = [
@@ -941,6 +941,26 @@
       #mainWorkspace { flex: 1; min-height: 0; overflow: hidden; }
       #canvasIntro, #wallWidthBadge { display: none !important; }
       #roadFacingBadge { top: 12px; left: 12px; min-height: 32px; padding: 0 11px; font-size: 10px; }
+      #mobileUndoBtn {
+        position: absolute;
+        z-index: 7;
+        top: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 32px;
+        padding: 0 11px;
+        border: 1px solid var(--howze-line);
+        border-radius: 999px;
+        background: rgba(250, 248, 242, 0.96);
+        color: #646359;
+        font: 600 10px 'Inter', sans-serif;
+        box-shadow: 0 3px 12px rgba(41, 41, 35, 0.08);
+        touch-action: manipulation;
+      }
+      #mobileUndoBtn:active { background: #f3e5dc; color: var(--howze-green-dark); }
       #floatingDock { display: none !important; }
       #mobileToolbar {
         display: grid !important;
@@ -1363,6 +1383,15 @@
           <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="guide">
             <span>Guided setup</span><span class="menu-state">Start</span>
           </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="undo">
+            <span>Undo</span><span class="menu-state">↶</span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="redo">
+            <span>Redo</span><span class="menu-state">↷</span>
+          </button>
+          <button class="panel-menu-item mobile-menu-only" data-mobile-menu-action="reset">
+            <span>Reset layout</span><span class="menu-state">Clear canvas</span>
+          </button>
         </div>
       </div>
 
@@ -1537,6 +1566,9 @@
       </div>
       <div id="wallWidthBadge">WALLS · 6 IN</div>
       <div id="roadFacingBadge" aria-live="polite"></div>
+      <button id="mobileUndoBtn" class="hidden" type="button" aria-label="Undo last layout change" title="Undo last layout change">
+        <span aria-hidden="true">↶</span> Undo
+      </button>
       <aside id="guidedHelpCard" aria-live="polite">
         <div class="help-kicker">Your next step</div><h3 id="guidedHelpTitle">Start with your plot</h3><p id="guidedHelpText">Set the plot size and road direction, then add your first room. HOWSE will guide you as you go.</p>
         <button id="guidedHelpAction" type="button">Start guided setup →</button>
@@ -2849,6 +2881,33 @@ function renderFloorPlan(W, H) {
     ctx.restore();
   }
 
+  const edgeDirections = [
+    { bearing: 0, x: ox + pw / 2, y: oy },
+    { bearing: 90, x: ox + pw, y: oy + pd / 2 },
+    { bearing: 180, x: ox + pw / 2, y: oy + pd },
+    { bearing: 270, x: ox, y: oy + pd / 2 }
+  ];
+  edgeDirections.forEach(({ bearing, x, y }) => {
+    const worldBearing = ((bearing - state.compassAngle) % 360 + 360) % 360;
+    const label = ['N', 'E', 'S', 'W'][Math.round(worldBearing / 90) % 4];
+    const width = mobile ? 20 : 22;
+    const height = mobile ? 15 : 17;
+    ctx.save();
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = 'rgba(49, 91, 69, 0.72)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - width / 2, y - height / 2, width, height, height / 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#315b45';
+    ctx.font = `700 ${mobile ? 9 : 10}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 0.5);
+    ctx.restore();
+  });
+
   // 5. Render Floor Elements
   const floorItems = state.items.filter(i => i.floor === state.currentFloor);
   const order = item => item.isRoom ? 1 : item.isVehicle ? 2 : item.isFurn ? 3 : item.isUtil ? 4 : 5;
@@ -2952,8 +3011,7 @@ function renderFloorPlan(W, H) {
   ctx.fillText(`${state.plotD}' 0"`, 0, 0);
   ctx.restore();
 
-  // 7. Minimalist North Compass & Sun Indicator (Top Right)
-  if (!mobile) drawMinimalCompass(ctx, W - 54, 54, sun);
+  // 7. Canvas attribution
   ctx.fillStyle = '#7b8377';
   ctx.font = '600 9px "Inter", sans-serif';
   ctx.textAlign = 'right';
@@ -3054,47 +3112,11 @@ function drawCleanSymbols(ctx, item, ix, iy, iw, id) {
   }
 }
 
-function drawMinimalCompass(ctx, cx, cy, sun) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 36, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Bearing 0° = North should appear at top (-90° in canvas coords) when compassAngle = 0°
-  [
-    { lbl: 'N', bearing: 0, col: '#e11d48' },
-    { lbl: 'E', bearing: 90, col: '#475569' },
-    { lbl: 'S', bearing: 180, col: '#64748b' },
-    { lbl: 'W', bearing: 270, col: '#64748b' }
-  ].forEach(d => {
-    const rad = ((d.bearing - state.compassAngle - 90) * Math.PI) / 180;
-    const rx = cx + Math.cos(rad) * 24;
-    const ry = cy + Math.sin(rad) * 24;
-    ctx.fillStyle = d.col;
-    ctx.font = '700 9.5px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(d.lbl, rx, ry + 3);
-  });
-
-  if (state.showSun) {
-    const sx = cx + Math.cos(sun.screenRad) * 33;
-    const sy = cy + Math.sin(sun.screenRad) * 33;
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath();
-    ctx.arc(sx, sy, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
 // --- 7. 2D INTERACTION (SELECT, DRAG, RESIZE, PAN) ---
 let dragMode = null;
 let dragStart = { x: 0, y: 0 };
 let itemStart = { x: 0, y: 0, w: 0, d: 0 };
+let pinchState = null;
 const snapVal = v => Math.round(v / state.snapStep) * state.snapStep;
 
 function getPointerPos(e) {
@@ -3104,8 +3126,27 @@ function getPointerPos(e) {
   return { x: cx - rect.left, y: cy - rect.top };
 }
 
+function getPinchGesture(e) {
+  if (!e.touches || e.touches.length < 2) return null;
+  const [first, second] = [e.touches[0], e.touches[1]];
+  const rect = canvas.getBoundingClientRect();
+  return {
+    distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+    x: (first.clientX + second.clientX) / 2 - rect.left,
+    y: (first.clientY + second.clientY) / 2 - rect.top
+  };
+}
+
 function handlePointerDown(e) {
   if (state.viewMode !== '2d') return;
+  if (e.touches && e.touches.length >= 2) {
+    e.preventDefault();
+    const gesture = getPinchGesture(e);
+    pinchState = gesture ? { distance: gesture.distance } : null;
+    dragMode = null;
+    return;
+  }
+  pinchState = null;
   if (state.compareFloors) {
     const rect = canvas.getBoundingClientRect();
     const point = getPointerPos(e);
@@ -3162,7 +3203,23 @@ function handlePointerDown(e) {
 }
 
 function handlePointerMove(e) {
-  if (!dragMode || state.viewMode !== '2d') return;
+  if (state.viewMode !== '2d') return;
+  if (e.touches && e.touches.length >= 2) {
+    e.preventDefault();
+    const gesture = getPinchGesture(e);
+    if (!gesture) return;
+    if (pinchState && pinchState.distance > 0) {
+      setZoom(
+        state.cam2D.zoom * gesture.distance / pinchState.distance,
+        gesture.x,
+        gesture.y
+      );
+    }
+    pinchState = { distance: gesture.distance };
+    dragMode = null;
+    return;
+  }
+  if (!dragMode) return;
   if (e.touches) e.preventDefault();
   const pos = getPointerPos(e);
 
@@ -3190,10 +3247,12 @@ function handlePointerMove(e) {
 
 canvas.addEventListener('mousedown', handlePointerDown);
 window.addEventListener('mousemove', handlePointerMove);
-window.addEventListener('mouseup', () => { dragMode = null; });
+window.addEventListener('mouseup', () => { dragMode = null; pinchState = null; });
 canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
 window.addEventListener('touchmove', handlePointerMove, { passive: false });
-window.addEventListener('touchend', () => { dragMode = null; });
+window.addEventListener('touchend', () => { dragMode = null; pinchState = null; });
+window.addEventListener('touchcancel', () => { dragMode = null; pinchState = null; });
+canvas.style.touchAction = 'none';
 
 canvas.addEventListener('wheel', e => {
   if (state.viewMode !== '2d') return;
@@ -5353,6 +5412,15 @@ document.querySelectorAll('[data-mobile-menu-action]').forEach(button => {
       case 'guide':
         document.getElementById('guidedLaunchBtn').click();
         break;
+      case 'undo':
+        document.getElementById('undoBtn').click();
+        break;
+      case 'redo':
+        document.getElementById('redoBtn').click();
+        break;
+      case 'reset':
+        document.getElementById('resetBtn').click();
+        break;
     }
     document.getElementById('workspaceMenuCloseBtn').click();
   };
@@ -5757,6 +5825,7 @@ document.getElementById('undoBtn').onclick = () => {
   renderSidebar();
   recalcAll();
 };
+document.getElementById('mobileUndoBtn').onclick = () => document.getElementById('undoBtn').click();
 document.getElementById('redoBtn').onclick = () => {
   if (state.layoutLocked) return;
   if (!state.future.length) return;
